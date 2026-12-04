@@ -128,6 +128,12 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0}
 .stamp.go{color:var(--blue)}.stamp.skip{color:var(--green)}.stamp.wait{color:var(--mute)}
 @keyframes thump{from{transform:rotate(-7deg) scale(1.6);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:1}}
 .q{display:none}.showq .q{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{font-size:14px;padding:5px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.fchip.unk2{background:transparent;border-style:dashed;color:var(--mute)}
+.proof{display:none;margin-top:10px;font-size:14px}.showq .proof{display:block}.proof div{margin:4px 0}
+.leadline{font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.35;border-left:4px solid var(--blue);padding-left:12px}
+.prom b{font-size:16px}
 .why1{font-size:14px;opacity:.85;margin-top:4px}
 .facts{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
 .unkline{font-size:14px;color:var(--mute);margin-top:10px}
@@ -357,11 +363,10 @@ function render(c,tx){
     <div class="heat">Deal heat ${heatBar} ${heat}/4</div>
   </div>
   ${c.disclosure&&!c.disclosure.disclosed?`<div class="sec breach">⚠ The customer was never told they were talking to an AI.</div>`:""}
-  ${c.lead_with&&c.route!=="route_self_serve"?`<div class="sec lead"><h3>Lead with</h3><div>${esc(c.lead_with)}</div></div>`:""}
-  ${known.length?`<div class="sec"><div class="facts">${known.map(f=>`<div class="k">${esc(f.field)}</div><div>${esc(f.value)}${ev(f.evidence)}</div>`).join("")}</div>
-  ${(c.unknowns||[]).length?`<div class="unkline"><b>Unknown:</b> ${(c.unknowns).map(esc).join(" · ")}</div>`:""}</div>`:""}
-  ${flagged.length?`<div class="sec signoff"><h3>${c.route==="handoff_to_ae"?"Sign off before you call":"Confirm before anyone follows up"} <span class="badge bad" id="gate">${flagged.length} to confirm</span></h3>${(c.commitments||[]).map((x,i)=>x.flag?`<div class="prom"><b>Promised:</b> ${esc(x.what)}${ev(x.evidence)}<span class="flag">⚑ ${esc(x.flag)}</span><div class="fbrow"><button type="button" data-so="${i}" data-act="ok">Confirm</button><button type="button" data-so="${i}" data-act="fix">Needs correction</button></div></div>`:"").join("")}${other.length?`<div class="small">Also promised: ${other.map(x=>esc(x.what)).join(" · ")}</div>`:""}</div>`:(other.length?`<div class="sec small">Promised: ${other.map(x=>esc(x.what)).join(" · ")}</div>`:"")}
-  <div class="sec"><h3>First step</h3><div>${esc(c.first_move)}</div>${c.route==="ask_one_question"&&(c.open_questions||[]).length?`<div class="askq">“${esc(c.open_questions[0])}”</div>`:""}</div>
+  ${known.length||(c.unknowns||[]).length?`<div class="sec"><div class="chips">${known.map(f=>`<span class="fchip" title="${esc(f.field)}">${esc(f.value)}</span>`).join("")}${(c.unknowns||[]).map(u=>`<span class="fchip unk2">? ${esc(u)}</span>`).join("")}</div>
+    <div class="proof">${known.map(f=>`<div><b>${esc(f.field)}:</b> ${esc(f.value)}${ev(f.evidence)}</div>`).join("")}</div></div>`:""}
+  ${flagged.length?`<div class="sec signoff"><h3>${c.route==="handoff_to_ae"?"Confirm before you call":"Confirm before anyone follows up"} <span class="badge bad" id="gate">${flagged.length} to confirm</span></h3>${(c.commitments||[]).map((x,i)=>x.flag?`<div class="prom"><div><b>${esc(x.what)}</b></div><span class="flag">⚑ ${esc(x.flag)}</span>${ev(x.evidence)}<div class="fbrow"><button type="button" data-so="${i}" data-act="ok">Confirm</button><button type="button" data-so="${i}" data-act="fix">Needs correction</button></div></div>`:"").join("")}${other.length?`<div class="small">Also promised: ${other.map(x=>esc(x.what)).join(" · ")}</div>`:""}</div>`:(other.length?`<div class="sec small">Promised: ${other.map(x=>esc(x.what)).join(" · ")}</div>`:"")}
+  <div class="sec call">${c.lead_with&&c.route!=="route_self_serve"?`<h3>Open with</h3><div class="leadline">${esc(c.lead_with)}</div><h3 style="margin-top:12px">Next step</h3>`:`<h3>Next step</h3>`}<div>${esc(c.first_move)}</div>${c.route==="ask_one_question"&&(c.open_questions||[]).length?`<div class="askq">“${esc(c.open_questions[0])}”</div>`:""}</div>
   <div class="sec foot"><button type="button" class="linkbtn" id="proof">${missing?"✗ "+missing+" quote"+(missing>1?"s":"")+" not found · show proof":"✓ Every fact is quoted · show proof"}</button>
     <div class="fbrow"><span class="small">Did this help?</span><button type="button" data-fb="Yes">Yes</button><button type="button" data-fb="wrong">No</button><span class="small" id="fbmsg"></span></div>
     <div class="fbrow" id="why" hidden><button type="button" data-fb="Wrong fact">Wrong fact</button><button type="button" data-fb="Missing info">Missing info</button><button type="button" data-fb="Bad route">Bad route</button><input id="fbtxt" aria-label="Anything else (optional)" placeholder="Anything else? (optional)" maxlength="280"><button type="button" data-fb="note">Send</button></div></div>`;
