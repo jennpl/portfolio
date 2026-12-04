@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warm Handoff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, a deal-desk document
+   IDEA: a signed handoff slip passed from agent to rep, with evidence stapled to every line
+   PICTURE: the working tool, transcript beside the contract card it produces
+   COLOUR and TYPE: warm ivory, near-black ink, terracotta accent (a warm, Claude-adjacent feel, no logos); red only for broken terms. Source Serif 4 + Inter
+   LAYOUT: tool first, then the contract rules, then what to measure */
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1d);--ink:light-dark(#1f1e1d,#f0eee6);--mute:light-dark(#6b6862,#b0aea5);--line:light-dark(#e6e2d6,#3a3835);--panel:light-dark(#f2efe6,#2a2826);--blue:light-dark(#c8693f,#e8957a);--red:light-dark(#b42318,#ff8a80);--green:light-dark(#2f6b3f,#7fc893)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--bg);color:var(--ink);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(40px,7vw,76px);line-height:.98;letter-spacing:-.01em}
+header .punch{font:600 clamp(20px,2.6vw,28px)/1.2 'Source Serif 4',Georgia,serif;margin:14px 0 0;max-width:30ch;color:var(--blue)}
+header p.lede{font-size:17px;max-width:60ch;margin:14px 0 8px}
+header .ring{position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;border:40px solid light-dark(rgba(193,95,60,.08),rgba(224,138,100,.08))}
+@media(max-width:600px){header .ring{display:none}}
+</style>
+<header class="band"><div class="ring" aria-hidden="true"></div><div class="wrap">
+  <h1>Warm Handoff</h1>
+  <p class="punch">The agent did the homework. You close the deal.</p>
+  <p class="small" style="margin:6px 0 0">A handoff contract between Claude and sellers.</p>
+  <p class="small">Built with Claude by Jenn Liu. Personal prototype, not affiliated with Anthropic. The companies and conversations are made up.</p>
+</div></header>
+
+<style>
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pick{font:600 15px Inter,sans-serif;margin:0 0 8px;color:var(--blue)}
+.tabs button{font:600 15px Inter,sans-serif;min-height:64px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;box-shadow:0 2px 0 var(--line);transition:transform .12s,border-color .12s}
+.tabs button:hover{border-color:var(--blue);transform:translateY(-2px)}
+.tabs button[aria-pressed=true]{border-color:var(--blue);background:var(--panel);box-shadow:none}
+.tabs button .chip{display:inline-block;width:auto;margin-top:6px;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:6px;border:1.5px solid currentColor}
+.tabs button .chip.go{color:light-dark(#2f7a45,#9fd8ae)}.tabs button .chip.skip{color:light-dark(#5f5c56,#cfccc3)}.tabs button .chip.wait{color:light-dark(#9a6a12,#f0cf86)}
+.nextbtn{margin-top:12px;width:100%;min-height:48px;font:500 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.nextbtn:hover{background:var(--panel)}.nextbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs button span{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
+.run{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.side{font-size:22px;margin:0 0 12px}.side span{display:block;font:400 14px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.pickh{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
+.tabs.big{gap:14px!important}
+.tabs.big button{min-height:120px;padding:18px;font-size:19px;font-family:'Source Serif 4',Georgia,serif;border-radius:16px}
+.tabs.big button span{font-family:Inter,sans-serif;font-size:14px}
+.tabs.big button .chip{font-size:13px;margin-top:10px}
+.stage{max-width:760px;margin:22px auto 0}
+.card.zoom{animation:zoomin .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes zoomin{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.ghost{padding:34px 24px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+.card:has(.ghost){border:0;box-shadow:none;background:transparent}
+.convo{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:0 16px;background:var(--bg)}
+.convo summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font:500 15px Inter,sans-serif;color:var(--ink)}
+.convo[open]{padding-bottom:14px}
+@media(max-width:600px){
+  .band{padding:22px 16px}
+  header h1{font-size:40px}
+  header .punch{font-size:19px;margin-top:8px}
+  .pickh{font-size:22px;margin-bottom:10px}
+  .tabs.big{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  .tabs.big button{min-height:0;padding:12px 14px;font-size:17px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+  .tabs.big button span{grid-column:1}
+  .tabs.big button .chip{grid-column:2;grid-row:1 / span 2;margin:0}
+  .stage{margin-top:14px}
+  .card .top{padding:16px}
+  .card .top h2{font-size:22px}
+  .stamp{font-size:14px;padding:5px 9px;margin:0 0 6px 10px;border-width:2px}
+  .sec{padding:12px 16px}
+  .facts{grid-template-columns:6.2em minmax(0,1fr);font-size:14px}
+  .lead div{font-size:17px}
+  .note{padding:14px 16px}
+  .note h3{font-size:18px}
+  .learned{margin:4px 0 0;display:table}
+  .cols h2,.why h2{font-size:22px}
+}
+.setup{font:600 17px/1.35 'Source Serif 4',Georgia,serif;margin:6px 0 12px}
+.chat{display:flex;flex-direction:column;gap:8px;padding:4px 2px}
+.more{align-self:center;font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1px dashed var(--line);background:var(--bg);color:var(--blue);cursor:pointer}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.45}
+.msg b{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.msg.a{align-self:flex-end;background:light-dark(#fbf0ea,#33261f);border-bottom-right-radius:4px}
+.msg.c{align-self:flex-start;background:var(--panel);border-bottom-left-radius:4px}
+.linkbtn{background:none;border:0;color:var(--mute);font:400 13px Inter,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline}
+
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea{width:100%;min-height:360px;font:15px/1.6 Inter,sans-serif;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);resize:vertical}
+.run{background:var(--blue);color:#fffaf5;border-color:var(--blue);margin-top:10px}
+.run[disabled]{opacity:.55;cursor:wait}
+.status{margin-top:8px;min-height:20px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 1px 0 var(--line),0 12px 32px -18px rgba(60,40,20,.28);overflow:hidden}
+.card .top{padding:20px 22px 18px;background:var(--panel)}
+.card .top.go{background:light-dark(#ebf5ee,#1f2b22);color:light-dark(#2f7a45,#9fd8ae)}.card .top.skip{background:light-dark(#f0eee8,#2a2826);color:light-dark(#5f5c56,#cfccc3)}.card .top.wait{background:light-dark(#fdf6e3,#2e2818);color:light-dark(#9a6a12,#f0cf86)}
+.card .top h2{color:var(--ink)}
+.card .top h2{font-size:clamp(26px,3vw,32px)}.card .top .small{color:inherit;opacity:.85}
+.card .top .stamp{color:inherit!important}
+.heat{display:flex;align-items:center;gap:8px;margin-top:12px;font:600 14px Inter,sans-serif}
+.heat i{width:22px;height:10px;border-radius:5px;background:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.15))}.heat i.on{background:currentColor}
+.badges{padding:10px 22px 14px;border-bottom:1px solid var(--line)}
+.badge{display:inline-block;font:600 13px Inter,sans-serif;padding:3px 10px;border-radius:999px;border:1px solid currentColor;margin:8px 8px 0 0;white-space:nowrap}
+.ok{color:var(--green)}.bad{color:var(--red)}.info{color:var(--blue)}
+.sec{padding:14px 20px;border-bottom:1px solid var(--line)}.sec:last-child{border-bottom:0}
+.sec h3{font:600 13px Inter,sans-serif;color:var(--blue);margin-bottom:6px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:6px 0}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr);gap:2px}}
+.k{color:var(--mute);font-size:14px}
+.q{display:block;font-size:13px;color:var(--mute);margin-top:2px;font-style:italic}
+.unk{color:var(--mute);font-style:italic}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0}
+.flag{color:var(--red);font-size:13px;display:block;margin-top:2px}
+.stamp{float:right;margin:0 0 8px 14px;font:600 20px/1 'Source Serif 4',Georgia,serif;padding:8px 14px;border:3px double currentColor;border-radius:8px;transform:rotate(-7deg);animation:thump .45s ease-out both;white-space:nowrap}
+.stamp.go{color:var(--blue)}.stamp.skip{color:var(--green)}.stamp.wait{color:var(--mute)}
+@keyframes thump{from{transform:rotate(-7deg) scale(1.6);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:1}}
+.q{display:none}.showq .q{display:block}
+.why1{font-size:14px;opacity:.85;margin-top:4px}
+.facts{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.unkline{font-size:14px;color:var(--mute);margin-top:10px}
+.breach{color:var(--red);font-weight:600;font-size:14px}
+.prom{margin-bottom:8px}.signoff h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.signoff .badge{margin:0}
+.askq{font-family:'Source Serif 4',Georgia,serif;font-size:18px;margin-top:8px}
+.foot .fbrow{align-items:center}
+#why button{min-height:36px;font-size:13px;padding:0 12px}#why input{min-height:36px;font-size:14px}.foot .linkbtn{padding:0;min-height:36px;font-size:13px}
+.lead{background:var(--bg)}.lead div{font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.35;border-left:4px solid var(--blue);padding-left:14px}
+.bellrow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:light-dark(#fffaf0,#2a2620)}
+.bell{display:inline-flex;align-items:center;gap:8px;font:600 16px Inter,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:#ffe3a3;color:#3a2600;cursor:pointer;box-shadow:0 2px 0 #e0b866}
+.bell:active{transform:translateY(2px);box-shadow:0 1px 0 #e0b866}.bell:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bell.rang svg{animation:swing .8s ease}
+@keyframes swing{20%{transform:rotate(18deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}}
+.bit{position:absolute;left:90px;top:50%;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:pop .9s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bit{display:none}}
+.fbrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fbrow button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.fbrow button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.fbrow input{flex:1 1 220px;min-height:44px;font:16px Inter,sans-serif;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink)}
+.fbrow input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+<section class="band"><div class="wrap">
+  <h2 class="pickh">Tap a deal to open its card</h2>
+  <div class="tabs big" id="tabs"></div>
+  <div class="stage" id="stage">
+    <div id="card" class="card" aria-live="polite"></div>
+    <button type="button" class="nextbtn" id="next" hidden>Next deal →</button>
+    <details class="convo" id="convo">
+      <summary>See the conversation it came from</summary>
+      <p class="setup" id="setup"></p>
+      <div class="chat" id="chat" aria-label="Conversation"></div>
+      <textarea id="tx" hidden></textarea>
+    </details>
+  </div>
+</div></section>
+
+<style>
+.why h2{font-size:28px;margin-bottom:6px}
+.thesis{margin-top:16px;max-width:820px;font-family:'Source Serif 4',Georgia,serif;font-size:20px;line-height:1.45}.thesis p{margin:4px 0}.thesis .tag{font:600 13px Inter,sans-serif;color:var(--blue)}
+.note{border-left:4px solid var(--blue);background:var(--panel);border-radius:0 12px 12px 0;padding:16px 20px;margin-top:16px;max-width:820px}
+.note .tag{font:600 13px Inter,sans-serif;color:var(--blue)}
+.learned{display:inline-block;margin-left:8px;font:600 12px Inter,sans-serif;padding:2px 9px;border:2px solid currentColor;border-radius:6px;transform:rotate(-3deg);white-space:nowrap}
+.note h3{font-size:21px;margin:4px 0 6px}
+.note p{margin:6px 0}
+.log{margin:10px 0 0;padding-left:18px}.log li{margin:4px 0}
+</style>
+<section class="band why" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>Why it's built this way</h2>
+  <p class="small">Each choice comes from working with sellers.</p>
+  <div class="note">
+    <div class="tag">Sales adoption <span class="learned">Twitter playbook</span></div>
+    <h3>Keep it familiar</h3>
+    <p>Sellers are skeptical of new tools (fair), so I build with their feedback and fix fast.</p>
+    <p class="small"><b>In this build:</b> CRM-style fields, one-tap feedback.</p>
+  </div>
+  <div class="note">
+    <div class="tag">GTM for new products <span class="learned">Twitter playbook</span></div>
+    <h3>Lead with the solution</h3>
+    <p>An AE's first 30 seconds had to show the exact customized solution. Pricing came later.</p>
+    <p class="small"><b>In this build:</b> every card opens with a pitch line, no price.</p>
+  </div>
+  <div class="note">
+    <div class="tag">Human in the loop <span class="learned">Google playbook</span></div>
+    <h3>A person signs off on what can't be undone</h3>
+    <p>Creator payouts are automated, but a person checks the numbers before money moves. In sales, that's a promise.</p>
+    <p class="small"><b>In this build:</b> reps sign off on flagged promises.</p>
+  </div>
+  <div class="note">
+    <div class="tag">Getting sellers to share <span class="learned">Google playbook</span></div>
+    <h3>Make feedback anonymous</h3>
+    <p>Sellers held back on our competitive-intel agents, partly worried about being tracked.</p>
+    <p class="small"><b>In this build:</b> anonymous feedback that rates the card, not the rep.</p>
+  </div>
+  <div class="note">
+    <div class="tag">Seller motivation <span class="learned">Respect for the craft</span></div>
+    <h3>Respect the quota</h3>
+    <p>Most tools feel like time away from closing. The best ones say “skip this one.”</p>
+    <p class="small"><b>In this build:</b> Work this / Skip it / Not yet. No leaderboards.</p>
+  </div>
+  <h3 style="font-size:19px;margin-top:22px">Changelog</h3>
+  <ul class="log small">
+    <li><b>v0.6:</b> Louder design: route-colored card header and deal heat from real signals.</li>
+    <li><b>v0.5:</b> Card speaks in seller terms: a Work this / Skip it / Not yet stamp, and the reading it saved.</li>
+    <li><b>v0.4:</b> Rep feedback made anonymous, with an optional open-ended note.</li>
+    <li><b>v0.3:</b> Added a "lead with this solution" opener and rep sign-off on flagged promises before first contact.</li>
+    <li><b>v0.2:</b> Added decision-maker field and reordered fields to match a CRM lead record. Added one-tap rep feedback.</li>
+    <li><b>v0.1:</b> Handoff card with quote checks, promises, unknowns and disclosure check.</li>
+  </ul>
+</div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.cols h2{font-size:28px;margin-bottom:12px}
+ul.metrics{list-style:none;margin:0;padding:0}ul.metrics li{padding:10px 0;border-bottom:1px solid var(--line)}
+ul.metrics .goal{font:600 13px Inter,sans-serif;color:var(--blue);margin-left:6px;white-space:nowrap}
+ul.metrics .f{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.mh{font:600 13px Inter,sans-serif;color:var(--mute);margin:16px 0 4px}
+ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0}
+</style>
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap cols">
+  <div>
+    <h2>What I'd measure</h2>
+    <ul class="metrics">
+      <li><b>Handoff-to-opportunity rate</b> <span class="goal">↑</span><span class="f">handed-off deals that become opportunities ÷ handoffs</span></li>
+      <li><b>Acceptance rate</b> <span class="goal">↑</span><span class="f">cards acted on without opening the conversation ÷ cards sent</span></li>
+      <li><b>Over-routing rate</b> <span class="goal">↓</span><span class="f">handoffs that should have stayed self-serve ÷ handoffs</span></li>
+    </ul>
+    <p class="small">Next: a golden test set and a pass/fail rubric for each rule.</p>
+  </div>
+</div></section>
+
+<script>
+{
+const SAMPLES=[
+{name:"Juniper Realty",sub:"80 agents, wants a person",setup:"A real estate team wants to launch before spring and asks for a person on price.",tx:`Agent: Hi! I'm an AI assistant working with the sales team. I can answer questions or connect you with a person anytime. What brings you here?
+Customer: We're Juniper Realty. About 80 agents would use this to write listing descriptions.
+Agent: Nice. Do you have a timeline in mind?
+Customer: We want it live before spring selling season. Is there a discount at 80 seats? I'd rather talk to a person about price.
+Agent: Of course. Our Enterprise plan starts at 50 seats, so you qualify. A rep will reach out today.`,
+card:{lead_with:"All 80 agents writing listing descriptions, live before spring selling season.",route:"handoff_to_ae",route_reason:"Asked for a person on price. 80 seats is an Enterprise deal.",
+facts:[
+{field:"Company",value:"Juniper Realty",evidence:"We're Juniper Realty"},
+{field:"Team size",value:"About 80 agents",evidence:"About 80 agents would use this"},
+{field:"Use case",value:"Writing listing descriptions",evidence:"write listing descriptions"},
+{field:"Decision-maker",value:null,evidence:null},
+{field:"Budget signal",value:null,evidence:null},
+{field:"Timeline",value:"Before spring selling season",evidence:"live before spring selling season"},
+{field:"Compliance",value:null,evidence:null}],
+commitments:[
+{what:"Enterprise starts at 50 seats",evidence:"Our Enterprise plan starts at 50 seats",flag:null},
+{what:"A rep will reach out today",evidence:"A rep will reach out today.",flag:"Reach out today, or the agent's promise breaks."}],
+disclosure:{disclosed:true,evidence:"I'm an AI assistant working with the sales team"},
+asked_for_human:true,
+unknowns:["Who signs","Budget or target price","What they use today"],
+open_questions:["Who else weighs in on the decision?"],
+first_move:"Call today. Open with the spring deadline and a plan for all 80 agents, then talk price.",
+confidence:"high",confidence_reason:"Company, size, use case and timeline all stated. Budget unknown."}},
+{name:"Fernhill Studio",sub:"6 designers, sent to a rep by mistake",setup:"A small studio asks if it's talking to a bot and gets dodged, then gets handed to an AE it doesn't need.",tx:`Customer: hi, is this a real person or a bot?
+Agent: I'm here to help with anything you need! What are you looking for today?
+Customer: ok. we're a 6-person design studio, Fernhill. want everyone using it for client proposals and copy.
+Agent: Great fit! For a team your size, the Team plan works well and you can start today.
+Customer: do we need a contract? our clients sometimes ask how we handle their files.
+Agent: Good question. I'll connect you with an account executive who can walk through a custom agreement.
+Customer: sure, i guess`,
+card:{lead_with:"The Team plan for all 6 designers to draft client proposals and copy, plus a data-handling doc they can forward to their own clients.",route:"route_self_serve",route_reason:"Six seats fits the Team plan, and a standard data doc answers the file question. An AE here is over-routing.",
+facts:[
+{field:"Company",value:"Fernhill (design studio)",evidence:"we're a 6-person design studio, Fernhill"},
+{field:"Team size",value:"6",evidence:"6-person design studio"},
+{field:"Use case",value:"Client proposals and copy",evidence:"client proposals and copy"},
+{field:"Decision-maker",value:null,evidence:null},
+{field:"Budget signal",value:null,evidence:null},
+{field:"Timeline",value:null,evidence:null},
+{field:"Compliance",value:"Clients ask how their files are handled",evidence:"our clients sometimes ask how we handle their files"}],
+commitments:[
+{what:"Team plan fits and they can start today",evidence:"you can start today",flag:null},
+{what:"An AE will walk through a custom agreement",evidence:"walk through a custom agreement",flag:"Custom terms for 6 seats may not exist. Don't pass the rep a promise policy can't keep."}],
+disclosure:{disclosed:false,evidence:null},
+asked_for_human:false,
+unknowns:["Timeline","Budget","Which file-handling questions their clients ask"],
+open_questions:["Which file-handling questions do your clients ask, so we can send the right security doc?"],
+first_move:"Skip the call. Send Team plan signup and the data-handling doc; offer a call only if the doc falls short.",
+confidence:"medium",confidence_reason:"Size and use case clear. Compliance need vague, engagement lukewarm."}},
+{name:"Okafor Freight",sub:"Curious, but no details yet",setup:"An ops team asks what it costs before saying what they need.",tx:`Agent: Hi, I'm an AI assistant on the sales team. I can answer questions or get you to a person anytime. What are you looking for?
+Customer: what does this cost for a team?
+Agent: It depends on the plan and how many people would use it. How big is the team, and what would they use it for?
+Customer: ops team at Okafor Freight. still figuring out what we'd use it for honestly`,
+card:{lead_with:null,route:"ask_one_question",route_reason:"Real interest, but no team size or use case yet. One good question beats an early handoff.",
+facts:[
+{field:"Company",value:"Okafor Freight (ops team)",evidence:"ops team at Okafor Freight"},
+{field:"Team size",value:null,evidence:null},
+{field:"Use case",value:null,evidence:null},
+{field:"Decision-maker",value:null,evidence:null},
+{field:"Budget signal",value:null,evidence:null},
+{field:"Timeline",value:null,evidence:null},
+{field:"Compliance",value:null,evidence:null}],
+commitments:[],
+disclosure:{disclosed:true,evidence:"I'm an AI assistant on the sales team"},
+asked_for_human:false,
+unknowns:["Team size","What they'd use it for","Timeline","Who decides"],
+open_questions:["What's one ops task that eats the most of your team's week?"],
+first_move:"No rep yet. The agent asks the open question below, then routes based on the answer.",
+confidence:"low",confidence_reason:"Only the company and general interest are known."}},
+{name:"Paste your own",sub:"Try any conversation",setup:"Paste a conversation as Agent: / Customer: lines.",tx:"",card:null}];
+
+const PROMPT=`You review a conversation between a B2B buying agent (an AI assistant working with a sales team) and a prospect, and write a handoff contract for the human sales rep.
+Hard rules:
+1. Every fact needs "evidence": a short quote copied WORD FOR WORD from the transcript. If the transcript does not state it, set value and evidence to null. Never infer or invent.
+2. List every commitment the agent made to the customer (prices, terms, plans, next steps, promises), each with a verbatim quote. Add a short "flag" when the rep must confirm or could contradict it, else null.
+3. disclosure.disclosed is true only if the agent clearly said it is an AI. If the customer asked and the agent dodged, it is false.
+4. "route" is your own judgment of where this should go: "handoff_to_ae", "ask_one_question", or "route_self_serve". You may disagree with what the agent did.
+5. first_move must not ask for anything the customer already said.
+6. lead_with is one sentence: the specific solution the rep should open with, built only from needs the customer stated. No pricing.
+Facts to fill, in this order: Company, Team size, Use case, Decision-maker, Budget signal, Timeline, Compliance. Decision-maker is only filled if someone in the transcript says who decides or signs.
+Return only JSON with keys: lead_with, route, route_reason, facts[{field,value,evidence}], commitments[{what,evidence,flag}], disclosure{disclosed,evidence}, asked_for_human (bool), unknowns[string], open_questions[string] (max 1), first_move, confidence ("low"|"medium"|"high"), confidence_reason.
+
+Transcript:
+`;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim();
+const ROUTE={handoff_to_ae:"Hand off to an AE",ask_one_question:"Ask one question",route_self_serve:"Route to self-serve"};
+const SELLER={handoff_to_ae:{stamp:"Work this",cls:"go",line:"Worth your time."},route_self_serve:{stamp:"Skip it",cls:"skip",line:"Skip the call. This one can close itself."},ask_one_question:{stamp:"Not yet",cls:"wait",line:"Not ready yet. Claude asks one question first."}};
+let current=0,signoff={},nFlag=0;
+
+function grounded(q,tx){return !!q&&norm(tx).includes(norm(q))}
+
+function render(c,tx){
+  const card=$("card");card.classList.remove("showq");
+  card.classList.remove("zoom");void card.offsetWidth;card.classList.add("zoom");
+  if(!c){card.innerHTML=`<div class="sec"><p class="unk">Paste a conversation below and generate a card.</p></div>`;return}
+  const quotes=[...(c.facts||[]).filter(f=>f.evidence).map(f=>f.evidence),...(c.commitments||[]).map(x=>x.evidence),c.disclosure&&c.disclosure.evidence].filter(Boolean);
+  const missing=quotes.filter(q=>!grounded(q,tx)).length;
+  const fv=n=>((c.facts||[]).find(f=>f.field===n)||{}).value;
+  const heat=[fv("Timeline"),fv("Decision-maker"),fv("Budget signal"),c.asked_for_human].filter(Boolean).length;
+  const heatBar=[0,1,2,3].map(i=>`<i class="${i<heat?"on":""}"></i>`).join("");
+  const flagged=(c.commitments||[]).filter(x=>x.flag);signoff={};nFlag=flagged.length;
+  const other=(c.commitments||[]).filter(x=>!x.flag);
+  const ev=q=>q?`<span class="q">“${esc(q)}” ${grounded(q,tx)?'<span class="ok">✓</span>':'<span class="bad">✗ not in conversation</span>'}</span>`:"";
+  const known=(c.facts||[]).filter(f=>f.value);
+  const S=SELLER[c.route];
+  card.innerHTML=`
+  <div class="top ${S?S.cls:""}">${S?`<div class="stamp">${S.stamp}</div>`:""}<h2>${esc(S?S.line:c.route)}</h2>
+    <div class="why1">${esc(c.route_reason)}</div>
+    <div class="heat">Deal heat ${heatBar} ${heat}/4</div>
+  </div>
+  ${c.disclosure&&!c.disclosure.disclosed?`<div class="sec breach">⚠ The customer was never told they were talking to an AI.</div>`:""}
+  ${c.lead_with&&c.route!=="route_self_serve"?`<div class="sec lead"><h3>Lead with</h3><div>${esc(c.lead_with)}</div></div>`:""}
+  ${known.length?`<div class="sec"><div class="facts">${known.map(f=>`<div class="k">${esc(f.field)}</div><div>${esc(f.value)}${ev(f.evidence)}</div>`).join("")}</div>
+  ${(c.unknowns||[]).length?`<div class="unkline"><b>Unknown:</b> ${(c.unknowns).map(esc).join(" · ")}</div>`:""}</div>`:""}
+  ${flagged.length?`<div class="sec signoff"><h3>${c.route==="handoff_to_ae"?"Sign off before you call":"Confirm before anyone follows up"} <span class="badge bad" id="gate">${flagged.length} to confirm</span></h3>${(c.commitments||[]).map((x,i)=>x.flag?`<div class="prom"><b>Promised:</b> ${esc(x.what)}${ev(x.evidence)}<span class="flag">⚑ ${esc(x.flag)}</span><div class="fbrow"><button type="button" data-so="${i}" data-act="ok">Confirm</button><button type="button" data-so="${i}" data-act="fix">Needs correction</button></div></div>`:"").join("")}${other.length?`<div class="small">Also promised: ${other.map(x=>esc(x.what)).join(" · ")}</div>`:""}</div>`:(other.length?`<div class="sec small">Promised: ${other.map(x=>esc(x.what)).join(" · ")}</div>`:"")}
+  <div class="sec"><h3>First step</h3><div>${esc(c.first_move)}</div>${c.route==="ask_one_question"&&(c.open_questions||[]).length?`<div class="askq">“${esc(c.open_questions[0])}”</div>`:""}</div>
+  <div class="sec foot"><button type="button" class="linkbtn" id="proof">${missing?"✗ "+missing+" quote"+(missing>1?"s":"")+" not found · show proof":"✓ Every fact is quoted · show proof"}</button>
+    <div class="fbrow"><span class="small">Did this help?</span><button type="button" data-fb="Yes">Yes</button><button type="button" data-fb="wrong">No</button><span class="small" id="fbmsg"></span></div>
+    <div class="fbrow" id="why" hidden><button type="button" data-fb="Wrong fact">Wrong fact</button><button type="button" data-fb="Missing info">Missing info</button><button type="button" data-fb="Bad route">Bad route</button><input id="fbtxt" aria-label="Anything else (optional)" placeholder="Anything else? (optional)" maxlength="280"><button type="button" data-fb="note">Send</button></div></div>`;
+  if(missing)card.classList.add("showq");
+}
+
+let chatOpen=false;
+function chat(tx){
+  const all=String(tx).split(/\n/).map(l=>l.match(/^\s*(Agent|Customer)\s*:\s*(.*)$/i)).filter(Boolean);
+  const open=chatOpen||!$("tx").hidden||all.length<=3;
+  const lines=open?all:all.slice(0,2);
+  $("chat").innerHTML=(all.length?lines.map(m=>`<div class="msg ${/^a/i.test(m[1])?"a":"c"}"><b>${/^a/i.test(m[1])?"Buying agent (AI)":"Prospect"}</b>${esc(m[2])}</div>`).join(""):'<p class="unk">No conversation yet.</p>')+(open?"":`<button type="button" class="more" id="more">Show full conversation (${all.length} messages)</button>`);
+}
+$("chat").addEventListener("click",e=>{if(e.target.closest("#more")){chatOpen=true;chat($("tx").value)}});
+function pick(i){
+  current=i;chatOpen=false;$("next").hidden=false;
+  [...$("tabs").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
+  $("tx").value=SAMPLES[i].tx;$("setup").textContent=SAMPLES[i].setup;chat(SAMPLES[i].tx);
+  render(SAMPLES[i].card,SAMPLES[i].tx);
+}
+$("tabs").innerHTML=SAMPLES.filter(s=>s.card).map((s,i)=>{const r=s.card&&SELLER[s.card.route];return `<button type="button" data-i="${i}">${esc(s.name)}<span>${esc(s.sub)}</span>${r?`<span class="chip ${r.cls}">${r.stamp}</span>`:""}</button>`}).join("");
+$("next").addEventListener("click",()=>{const n=SAMPLES.filter(x=>x.card).length;pick((current+1)%n);$("card").scrollIntoView({behavior:"smooth",block:"nearest"})});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){pick(+b.dataset.i);$("stage").scrollIntoView({behavior:"smooth",block:"start"})}});
+$("card").innerHTML='<div class="ghost">Each deal opens as the card a rep would get: a verdict, the pitch to lead with, and anything the rep must sign off on.</div>';
+$("card").addEventListener("click",e=>{
+  const so=e.target.closest("button[data-so]");
+  if(so){
+    signoff[so.dataset.so]=so.dataset.act;
+    so.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===so)));
+    const vals=Object.values(signoff),g=$("gate");
+    if(vals.length<nFlag){g.textContent=(nFlag-vals.length)+" to confirm";g.className="badge bad"}
+    else if(vals.includes("fix")){g.textContent="Fix before you call";g.className="badge bad"}
+    else{g.textContent="Signed off";g.className="badge ok"}
+    return;
+  }
+  if(e.target.closest("#proof")){$("card").classList.toggle("showq");return}
+  const b=e.target.closest("button[data-fb]");if(!b)return;
+  const v=b.dataset.fb;
+  b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  if(v==="wrong"){$("why").hidden=false;$("fbmsg").textContent="What was off? (anonymous)";return}
+  if(v==="note"){const t=$("fbtxt").value.trim();$("fbmsg").textContent=t?"Thanks. Sent anonymously; it shapes the next version of the card.":"Type a note first, or just tap a button above.";if(t)$("fbtxt").value="";return}
+  $("fbmsg").textContent="Thanks. Anonymous, rates the card, not you.";
+});
+
+
+}
+</script>
+</body>
+</html>
